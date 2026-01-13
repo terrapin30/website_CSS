@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接金幣大作戰-雙人版
+         </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            overflow: hidden; /* 防止滾動 */
+            background-color: #1a1a1a;
+        }
+
+        /* 舞臺背景 - 紅色布簾效果 */
+        #stage-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 50% 10%, #ff8a80, #b71c1c);
+            overflow: hidden;
+            box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 模擬布簾的條紋/紋理 */
+        #stage-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 0, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 10px
+            );
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        #game-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 800px;
+            height: 80%;
+            max-height: 600px;
+            background-color: rgba(255, 255, 255, 0.1); /* 半透明舞臺地面 */
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .coin {
+            position: absolute;
+            font-size: 24px;
+            user-select: none;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        /* 角色基礎樣式 */
+        .player {
+            position: absolute;
+            bottom: 0;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px; /* 放大一點，因為只剩下單個 Emoji */
+            border-radius: 10px 10px 0 0;
+            transition: transform 0.1s linear;
+            cursor: pointer;
+            user-select: none;
+            z-index: 10;
+            box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 角色一：烏龜 */
+        #player1 {
+            left: 10%;
+            background-color: #4caf50; /* 綠色 */
+            border: 3px solid #388e3c;
+        }
+        #player1-label {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            color: white;
+            font-size: 14px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        
+        /* 角色二：猴子 */
+        #player2 {
+            right: 10%;
+            background-color: #2196f3; /* 藍色 */
+            border: 3px solid #1976d2;
+        }
+        #player2-label {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -100%);
+            color: white;
+            font-size: 14px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .key-indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background-color: #4a5568;
+            color: white;
+            border-radius: 6px;
+            font-weight: bold;
+            margin: 0 4px;
+            box-shadow: 0 3px 0 #2d3748;
+        }
+
+        /* 結果展示動畫 */
+        .result-box {
+            animation: pop-up 0.5s ease-out;
+        }
+        @keyframes pop-up {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+    </style>
+</head>
+<body class="bg-gray-900 flex items-center justify-center">
+
+    <div id="stage-container" class="relative">
+
+        <!-- 頂部資訊欄 -->
+        <div class="absolute top-0 left-0 right-0 p-4 flex justify-between items-center text-white z-20">
+            <div id="score-board" class="flex space-x-8 text-xl font-bold bg-black bg-opacity-50 p-3 rounded-xl shadow-lg">
+                <span>🏆 角色一 (烏龜 🐢): <span id="p1-score">0</span></span>
+                <span>🥇 角色二 (猴子 🐒): <span id="p2-score">0</span></span>
+            </div>
+            <div class="text-3xl font-extrabold bg-black bg-opacity-50 p-3 rounded-xl shadow-lg">
+                ⏰ 剩餘時間: <span id="timer">45.00</span> 秒
+            </div>
+        </div>
+
+        <!-- 遊戲區域 -->
+        <div id="game-area" class="relative">
+            <!-- 角色一 (烏龜) -->
+            <div id="player1" class="player">
+                <span id="player1-label">← / →</span>
+                <span role="img" aria-label="Turtle">🐢</span>
+            </div>
+            <!-- 角色二 (猴子) -->
+            <div id="player2" class="player">
+                <span id="player2-label">A / D</span>
+                <span role="img" aria-label="Monkey">🐒</span>
+            </div>
+        </div>
+
+        <!-- 開始/結束畫面 -->
+        <div id="overlay" class="absolute inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+            <div id="start-screen" class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl text-center result-box">
+                <h1 class="text-4xl font-bold mb-4 text-red-600">！金幣大作戰！</h1>
+                <p class="text-xl mb-6 text-gray-700">兩位玩家皆可全場移動，限時 45 秒，誰接到的金幣多，誰獲勝！</p>
+
+                <div class="flex justify-center space-x-8 mb-8">
+                    <div class="p-4 border-2 border-green-500 rounded-lg">
+                        <p class="text-2xl font-bold text-green-700 mb-2">角色一：烏龜 🐢</p>
+                        <p class="text-lg">控制：<span class="key-indicator">←</span> / <span class="key-indicator">→</span></p>
+                    </div>
+                    <div class="p-4 border-2 border-blue-500 rounded-lg">
+                        <p class="text-2xl font-bold text-blue-700 mb-2">角色二：猴子 🐒</p>
+                        <p class="text-lg">控制：<span class="key-indicator">A</span> / <span class="key-indicator">D</span></p>
+                    </div>
+                </div>
+
+                <button id="start-button" class="bg-red-600 hover:bg-red-700 text-white text-2xl font-bold py-3 px-8 rounded-xl transition duration-300 transform hover:scale-105 shadow-xl">
+                    點擊開始遊戲
+                </button>
+            </div>
+
+            <div id="result-screen" class="hidden bg-white p-8 md:p-12 rounded-2xl shadow-2xl text-center result-box">
+                <h2 class="text-4xl font-bold mb-4" id="result-message"></h2>
+                <p class="text-2xl mb-8 text-gray-700">最終比分:</p>
+                <div class="flex justify-center space-x-8 mb-8 text-3xl font-extrabold">
+                    <p class="text-green-600">🐢 烏龜: <span id="final-p1-score"></span></p>
+                    <p class="text-blue-600">🐒 猴子: <span id="final-p2-score"></span></p>
+                </div>
+                <button id="restart-button" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 text-xl font-bold py-3 px-6 rounded-xl transition duration-300 transform hover:scale-105 shadow-xl">
+                    再玩一次
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲設定
+        const GAME_DURATION = 45000; // 45 秒
+        const PLAYER_SPEED = 8;      // 玩家移動速度
+        const COIN_SPAWN_INTERVAL = 400; // 金幣生成間隔 (毫秒)
+        const COIN_BASE_SPEED = 2;   // 金幣基礎下落速度
+
+        // 遊戲狀態變數
+        let p1Score = 0;
+        let p2Score = 0;
+        let gameActive = false;
+        let gameStartTime;
+        let lastCoinSpawnTime = 0;
+        let animationFrameId;
+        let keysPressed = {};
+        const coins = [];
+
+        // DOM 元素
+        const gameArea = document.getElementById('game-area');
+        const p1Element = document.getElementById('player1');
+        const p2Element = document.getElementById('player2');
+        const p1ScoreDisplay = document.getElementById('p1-score');
+        const p2ScoreDisplay = document.getElementById('p2-score');
+        const timerDisplay = document.getElementById('timer');
+        const overlay = document.getElementById('overlay');
+        const startScreen = document.getElementById('start-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const resultMessage = document.getElementById('result-message');
+        const finalP1Score = document.getElementById('final-p1-score');
+        const finalP2Score = document.getElementById('final-p2-score');
+
+        // 玩家狀態
+        const player = {
+            p1: { x: 0, dx: 0, element: p1Element, score: 0, maxWidth: 0 },
+            p2: { x: 0, dx: 0, element: p2Element, score: 0, maxWidth: 0 }
+        };
+
+        /**
+         * 設置玩家的初始位置和移動範圍 (可全場移動)
+         */
+        function initializePlayers() {
+            const gameWidth = gameArea.clientWidth;
+            const playerWidth = p1Element.clientWidth;
+            const fullMaxX = gameWidth - playerWidth;
+
+            // 角色一 (烏龜) - 初始位置在左側，可全場跑
+            player.p1.x = Math.max(0, (gameWidth / 4) - (playerWidth / 2));
+            player.p1.maxWidth = fullMaxX; // 全場限制
+            player.p1.element.style.left = `${player.p1.x}px`;
+            
+            // 角色二 (猴子) - 初始位置在右側，可全場跑
+            player.p2.x = Math.min(fullMaxX, (gameWidth * 3 / 4) - (playerWidth / 2));
+            player.p2.maxWidth = fullMaxX; // 全場限制
+            player.p2.element.style.left = `${player.p2.x}px`;
+        }
+        
+        // 確保在遊戲區域大小確定後初始化玩家位置
+        window.addEventListener('resize', initializePlayers);
+
+
+        /**
+         * 處理按鍵按下和放開事件
+         */
+        function handleKeydown(e) {
+            keysPressed[e.key] = true;
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'a' || e.key.toLowerCase() === 'd') {
+                e.preventDefault(); // 防止箭頭鍵滾動頁面
+            }
+        }
+
+        function handleKeyup(e) {
+            keysPressed[e.key] = false;
+        }
+
+        /**
+         * 根據按鍵更新玩家移動方向
+         */
+        function updatePlayerMovement() {
+            // 角色一 (烏龜): 左右箭頭
+            player.p1.dx = 0;
+            if (keysPressed['ArrowLeft']) {
+                player.p1.dx = -PLAYER_SPEED;
+            } else if (keysPressed['ArrowRight']) {
+                player.p1.dx = PLAYER_SPEED;
+            }
+
+            // 角色二 (猴子): A / D 鍵
+            player.p2.dx = 0;
+            if (keysPressed['a'] || keysPressed['A']) {
+                player.p2.dx = -PLAYER_SPEED;
+            } else if (keysPressed['d'] || keysPressed['D']) {
+                player.p2.dx = PLAYER_SPEED;
+            }
+
+            // 應用移動並限制邊界 (全場移動, minBoundary 始終為 0)
+            movePlayer(player.p1, player.p1.maxWidth, 0); 
+            movePlayer(player.p2, player.p2.maxWidth, 0); 
+        }
+
+        /**
+         * 移動玩家並處理邊界碰撞
+         * @param {Object} p 玩家物件
+         * @param {number} maxBoundary 玩家最大可到達的 X 座標
+         * @param {number} minBoundary 玩家最小可到達的 X 座標
+         */
+        function movePlayer(p, maxBoundary, minBoundary) {
+            if (p.dx === 0) return;
+
+            p.x += p.dx;
+
+            // 限制移動範圍
+            if (p.x < minBoundary) {
+                p.x = minBoundary;
+            } else if (p.x > maxBoundary) {
+                p.x = maxBoundary;
+            }
+
+            p.element.style.left = `${p.x}px`;
+        }
+
+        /**
+         * 創建一個新的金幣
+         */
+        function createCoin() {
+            const gameWidth = gameArea.clientWidth;
+            
+            const coinElement = document.createElement('div');
+            coinElement.className = 'coin';
+            coinElement.innerHTML = '💰';
+
+            // 隨機生成 X 座標 (整個遊戲區域寬度)
+            const x = Math.random() * (gameWidth - 30); // 30 是金幣大小的估計值
+            coinElement.style.left = `${x}px`;
+            
+            // 金幣的下落速度稍微隨機化
+            const speed = COIN_BASE_SPEED + Math.random() * 1.5;
+
+            const coin = {
+                x: x,
+                y: 0,
+                speed: speed,
+                element: coinElement,
+                isCaught: false
+            };
+
+            gameArea.appendChild(coinElement);
+            coins.push(coin);
+        }
+
+        /**
+         * 檢查金幣與玩家的碰撞
+         * @param {Object} coin 金幣物件
+         * @param {Object} p 玩家物件
+         * @returns {boolean} 是否發生碰撞
+         */
+        function checkCollision(coin, p) {
+            const playerRect = p.element.getBoundingClientRect();
+            const coinRect = coin.element.getBoundingClientRect();
+            const gameAreaRect = gameArea.getBoundingClientRect();
+
+            // 將座標轉換為遊戲區域內的相對座標
+            const pX = p.x;
+            const pWidth = p.element.clientWidth;
+            const cX = coin.x;
+            const cY = coin.y;
+            const cWidth = 30; // 估計金幣寬度
+
+            // 垂直碰撞：金幣底部進入玩家的接取區 (底部 0-50px)
+            const playerBottom = gameArea.clientHeight;
+            const playerTop = playerBottom - p.element.clientHeight;
+
+            const verticalCollision = (cY + cWidth) > playerTop && cY < playerBottom;
+
+            // 水平碰撞：金幣中心落在玩家元素的水平範圍內
+            const horizontalCollision = cX < (pX + pWidth) && (cX + cWidth) > pX;
+
+            return horizontalCollision && verticalCollision;
+        }
+
+        /**
+         * 遊戲主循環
+         * @param {number} timestamp 當前時間戳
+         */
+        function gameLoop(timestamp) {
+            if (!gameActive) return;
+
+            const elapsed = timestamp - gameStartTime;
+            const remainingTime = Math.max(0, GAME_DURATION - elapsed);
+            
+            // 1. 更新計時器
+            timerDisplay.textContent = (remainingTime / 1000).toFixed(2);
+
+            // 2. 檢查遊戲是否結束
+            if (remainingTime <= 0) {
+                endGame();
+                return;
+            }
+
+            // 3. 金幣生成
+            if (timestamp - lastCoinSpawnTime > COIN_SPAWN_INTERVAL) {
+                createCoin();
+                lastCoinSpawnTime = timestamp;
+            }
+
+            // 4. 更新玩家移動
+            updatePlayerMovement();
+
+            // 5. 更新金幣位置和碰撞檢測
+            for (let i = coins.length - 1; i >= 0; i--) {
+                const coin = coins[i];
+                coin.y += coin.speed;
+                coin.element.style.top = `${coin.y}px`;
+
+                const isP1Collision = checkCollision(coin, player.p1);
+                const isP2Collision = checkCollision(coin, player.p2);
+
+                if (isP1Collision || isP2Collision) {
+                    // 只有一個人能接到
+                    if (!coin.isCaught) {
+                        if (isP1Collision) {
+                            p1Score++;
+                            p1ScoreDisplay.textContent = p1Score;
+                        } else if (isP2Collision) {
+                            p2Score++;
+                            p2ScoreDisplay.textContent = p2Score;
+                        }
+                        coin.isCaught = true;
+                    }
+                    // 金幣被接住後從畫面移除
+                    gameArea.removeChild(coin.element);
+                    coins.splice(i, 1);
+
+                } else if (coin.y > gameArea.clientHeight) {
+                    // 金幣落地 (沒有接到)
+                    gameArea.removeChild(coin.element);
+                    coins.splice(i, 1);
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * 開始遊戲
+         */
+        function startGame() {
+            // 重置狀態
+            p1Score = 0;
+            p2Score = 0;
+            p1ScoreDisplay.textContent = p1Score;
+            p2ScoreDisplay.textContent = p2Score;
+            timerDisplay.textContent = (GAME_DURATION / 1000).toFixed(2);
+            coins.forEach(coin => gameArea.removeChild(coin.element));
+            coins.length = 0;
+            keysPressed = {};
+            
+            // 隱藏/顯示畫面
+            overlay.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+
+            // 初始化玩家位置 (以防尺寸變化)
+            initializePlayers();
+
+            // 開始遊戲邏輯
+            gameActive = true;
+            gameStartTime = performance.now();
+            lastCoinSpawnTime = gameStartTime;
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * 結束遊戲
+         */
+        function endGame() {
+            gameActive = false;
+            cancelAnimationFrame(animationFrameId);
+
+            // 清理剩餘的金幣
+            coins.forEach(coin => gameArea.removeChild(coin.element));
+            coins.length = 0;
+
+            // 顯示結果畫面
+            finalP1Score.textContent = p1Score;
+            finalP2Score.textContent = p2Score;
+
+            let message = '';
+            if (p1Score > p2Score) {
+                message = `👑 角色一 (烏龜) 獲勝！`;
+                resultMessage.classList.add('text-green-600');
+                resultMessage.classList.remove('text-blue-600', 'text-gray-600');
+            } else if (p2Score > p1Score) {
+                message = `👑 角色二 (猴子) 獲勝！`;
+                resultMessage.classList.add('text-blue-600');
+                resultMessage.classList.remove('text-green-600', 'text-gray-600');
+            } else {
+                message = `🤝 平手！`;
+                resultMessage.classList.add('text-gray-600');
+                resultMessage.classList.remove('text-green-600', 'text-blue-600');
+            }
+            resultMessage.textContent = message;
+
+            overlay.classList.remove('hidden');
+            startScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+        }
+
+        // 事件監聽器
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', startGame);
+
+        document.addEventListener('keydown', handleKeydown);
+        document.addEventListener('keyup', handleKeyup);
+        
+        // 首次加載時初始化玩家位置
+        window.addEventListener('load', initializePlayers);
+        
+        // 確保遊戲在初始化時顯示開始畫面
+        overlay.classList.remove('hidden');
+
+    </script>
+</body>
+</html>

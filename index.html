@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh - TW">
+<head>
+    <meta charset="UTF-8">
+    <title>曾薆</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 全局設定 */
+        :root {
+            --primary-color: #2c3e50; /* 深藍灰色 */
+            /*--secondary-color: #3498db; /* 亮藍色 */
+            --accent-color: #000080; /* 鮮紅色 */
+            --light-bg: #f8f8f8; /* 淺灰色背景 */
+            --dark-text: #221d1d; /* 深色文字 */
+            --light-text: #fff; /* 淺色底色 */
+            --border-color: #ddd; /* 邊框顏色 */
+            --hover-color: #2980b9; /* 懸停顏色 */
+            --light-gray-title: #f0f3f6; /* **新增：淺灰色標題顏色** */
+        }
+
+        html, body {
+            margin: 0; /* 移除瀏覽器預設的外部邊距 */
+            padding: 0; /* 移除瀏覽器預設的內部邊距 */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif; /* 使用思源黑體 */
+            line-height: 1.00;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* 讓footer保持在底部 */
+        } 
+
+        
+
+        a {
+            text-decoration: none;
+            color: var(--secondary-color);
+        }
+
+        a:hover {
+            color: var(--hover-color);
+            text-decoration: underline;
+        }
+
+        /* 頁頭區 */
+        header {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 1.5em 0;
+            text-align: center;
+            box-shadow: 0 1px rgba(76, 80, 78, 0.4);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 3em;
+            letter-spacing: 2px;
+            color: var(--light-text);
+        }
+
+        nav {
+            margin-top: 1em;
+        }
+
+        nav a {
+            color: var(--light-text);
+            margin: 0 1.2em;
+            font-weight: 400;
+            transition: color 0.3s ease;
+            padding: 0.5em 0;
+            position: relative;
+        }
+
+        /*nav a::after { /* 下劃線動畫效果 
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--secondary-color);
+            transition: width 0.3s ease;
+        }*/
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* 主要內容區 */
+        main {
+            max-width: 960px;
+            margin: 2em auto;
+            padding: 0 1.5em;
+            flex-grow: 1; /* 讓main區塊佔據剩餘空間 */
+        }
+
+        article {
+            background-color: var(--light-text);
+            padding: 2.5em;
+            margin-bottom: 2em;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--secondary-color); /* 左側強調邊框 */
+        }
+
+        article h2 {
+            color: var(--light-gray-title);
+            font-size: 2.2em;
+            margin-top: 0;
+            margin-bottom: 0.5em;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.3em;
+            display: inline-block; /* 讓border只在文字下方 */
+        }
+
+        article header p {
+            font-style: italic;
+            color: #b0c4de;
+            margin-top: 0.5em;
+        }
+
+        /* 關於我區塊 */
+        .about-me-intro {
+            display: flex;
+            align-items: center;
+            gap: 300px; /* 圖片和文字之間的間距 */
+            margin-bottom: 2em;
+            flex-wrap: wrap; /* RWD考慮 */
+        }
+
+        .about-me-intro img {
+            width: 150px;
+            height: 150px;
+            /*border-radius: 50%; /* 圓形圖片 */
+            object-fit: cover;
+            border: 4px solid var(--secondary-color);
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        }
+
+        .about-me-intro div {
+            flex-grow: 1;
+        }
+
+        .about-me-intro h1 {
+            font-size: 2.5em;
+            margin: 0 0 0.2em 0;
+            color: var(--accent-color); /* 名字強調色 */
+        }
+
+        .about-me-intro p {
+            font-size: 1.1em;
+            color: #555;
+            margin: 0;
+        }
+
+        .about-me-intro a {
+            font-weight: 700;
+        }
+
+        /* 詳細介紹 */
+        .detailed-description {
+            font-size: 1.05em;
+            line-height: 1.8;
+            color: #444;
+            margin-top: 1.5em;
+        }
+
+        table {
+            margin-left: auto;
+            margin-right: auto;
+            /* 讓表格在父元素中置中，如果表格寬度不是 100% 效果會更明顯 */
+            width: auto; 
+            max-width: 100%;
+        }
+
+        th, td {
+            text-align: center; 
+        }
+
+        #section2 table thead th {
+            background-color: var(--primary-color); /* 深藍灰背景 */
+            color: var(--light-text); /* 白色文字 */
+            font-weight: 700;
+            text-align: center; /* 標題置中 */
+        }
+        #section2 table td {
+            border: 1px solid var(--border-color); /* 淺灰線條 */
+            padding: 15px 10px;
+            vertical-align: middle; /* 垂直居中對齊 */
+        }
+        
+
+        /* 保持您原有的 td 規則，以確保它優先應用於 td，但現在 th 也被納入置中 */
+        table td {
+            text-align: center; /* 學校名稱將在單元格內居中 */
+        }
+        
+        #section1 section,#section3 section,#section4 section,#section5 section,#section6 section,#section7 section, #section8 section {
+            text-align: center;
+        }
+        #section8 section h1 {
+            text-align: left; /* 讓段落文字靠左 */
+            width: 100%; 
+        }
+        
+        /* ★★★ 修正點：讓 #section8 內的地圖置中 ★★★ */
+        #section8 section iframe  {
+            display: block;      /* 讓地圖像區塊一樣佔據一行 */
+            margin-left: auto;   /* 讓左邊界自動分配 */
+            margin-right: auto;  /* 讓右邊界自動分配，實現置中 */
+            margin-top: 15px;    /* 增加一點地圖上方的間距 */
+        }
+        /* 橫向滾動容器樣式 */
+        .horizontal-scroll-map {
+            /* 允許水平滾動 */
+            overflow-x: auto; 
+            /* 讓地圖元素不換行 */
+            white-space: nowrap; 
+            /* 移除多餘的垂直間距 */
+            padding-bottom: 10px; 
+            /* 讓滾動條更好看，非必要 */
+            -webkit-overflow-scrolling: touch; 
+            
+            /* 置中父容器，非地圖本身 */
+            width: 100%;
+            text-align: center; 
+        }
+
+        /* 滾動容器內的地圖樣式 */
+        .horizontal-scroll-map iframe {
+            /* 讓地圖並排顯示 */
+            display: inline-block; 
+            /* 確保寬度不會被 white-space: nowrap 影響而消失 */
+            min-width: 400px;
+            /* 地圖之間的間距 */
+            margin-right: 15px; 
+            /* 移除底部微小的間距 */
+            vertical-align: top;
+            /* 確保在滾動容器內顯示 */
+            float: none; 
+        }
+
+        /* 頁尾區 */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            text-align: center;
+            padding: 2em 0;
+            font-size: 0.8em;
+            margin-top: 3em; /* 增加底部間距 */
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+
+        footer p, footer time {
+            margin: 0.5em 0;
+        }
+
+        footer a {
+            color: var(--secondary-color); /* 連結使用亮藍色 */
+            text-decoration: underline;
+        }
+
+        /* RWD 響應式設計 */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            nav a {
+                margin: 0 0.8em;
+                font-size: 0.9em;
+            }
+            main {
+                margin: 1.5em auto;
+                padding: 0 1em;
+            }
+            article {
+                padding: 1.5em;
+            }
+            article h2 {
+                font-size: 1.8em;
+            }
+            .about-me-intro {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            .about-me-intro img {
+                width: 120px;
+                height: 120px;
+            }
+            .about-me-intro h1 {
+                font-size: 2em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav a {
+                display: block;
+                margin: 0.5em auto;
+            }
+            header h1 {
+                font-size: 1.9em;
+            }
+            article h2 {
+                font-size: 1.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 頁頭區 -->
+    <header>
+        <h1>曾薆</h1>
+        <nav>
+            <a href="#section1">關於我</a>
+            <a href="#section2">求學經歷</a>
+            <a href="#section3">在校生活</a>
+            <a href="#section4">專業技能</a>
+            <a href="#section5">影音作品</a>
+            <a href="#section6">遊戲作品</a>
+            <a href="#section7">圖片作品</a>
+            <a href="#section8">更多資訊</a>
+        </nav>
+    </header>
+    
+    <!-- 主內容區 -->
+    <main>
+        <!-- 個人介紹 -->
+         <article id="section1">
+            <header>
+                <h2>關於我</h2>
+                <p>在此部落格中，將分享我在學習上及生活中的點滴</p>
+            </header>
+            <section>
+                <table cellspacing="30">
+                    <tr>
+                        <td><img src="assets/picture/me.png" alt="曾薆"></td>  <!-- 個人照片 -->
+                        <td><h1>曾薆</h1><p>
+                            <em><strong><a href="https://www.ntue.edu.tw/">國北教大</a></strong>學生</em></p></td>
+                    </tr>
+                </table>
+            </section>
+            <section>
+                <p>我是一位國北教大資科系二年級的學生，也是系女排的球員，打副攻位</p>
+                <p>平常的興趣是看電影、吃美食還有散步及拍漂亮風景</p>
+            </section>
+         </article>
+        <!-- 求學經歷 -->
+        <article id="section2">
+            <header>
+                <h2>求學經歷</h2>
+            </header>
+            <section>
+                <table>
+                        <tr>
+                            <td>2024</td>
+                            <td>國立台北教育大學資訊科學系</td>
+                            <td><img src="assets/picture/ntue.jpg" alt="ntue" width=270></td>
+                        </tr>
+                        <tr>
+                            <td>2021</td>
+                            <td>高雄市立高雄女子高級中學</td>
+                            <td><img src="assets/picture/kghs.jpg" alt="kghs" width=270></td>
+                        </tr>
+                        <tr>
+                            <td>2018</td>
+                            <td>國立中山大學附屬國光高級中學</td>
+                            <td><img src="assets/picture/kksh.jpeg" alt="kksh" width=270></td>
+                        </tr>
+                </table>
+            </section>
+        </article>
+        <!-- 生活 -->
+         <article id="section3">
+            <header>
+                <h2>在校生活</h2>
+            </header>
+            <section>
+                <table>
+                    <thead>
+                        <tr>
+                            <h3>排盟比賽</h3>
+                             <p>目前勝率100%！！</p>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><img src="assets/picture/vo1.jpg" alt="vo1" width=270></td>
+                            <td><img src="assets/picture/vo2.jpg" alt="vo2" width=270></td>
+                            <td><img src="assets/picture/vo3.jpg" alt="vo3" width=270></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table>   
+                    <thead>
+                        <tr>
+                            <h3>羽球校長盃</h3>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><img src="assets/picture/bat1.JPG" alt="bat1" width=150 ></td>
+                            <td><img src="assets/picture/bat3.JPG" alt="bat3" width=150 ></td>
+                            <td><video controls width="240">
+                                <source src="assets/video/bat2.MP4" type="audio/mpeg">                
+                                </video></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table>   
+                    <thead>
+                        <tr>
+                            <h3>女生4*100大隊接力</h3>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><img src="assets/picture/run2.JPG" alt="run2" width=150 ></td>
+                            <td><img src="assets/picture/run3.JPG" alt="run3" width=150 ></td>
+                            <td><video controls width="150">
+                                <source src="assets/video/run1.mp4" type="audio/mpeg">                
+                                </video></td>
+                                <p>全校第二名！！</p>
+                        </tr>
+                    </tbody>
+                </table>
+               <h3>🥢附近美食：</h3>
+               <div class="horizontal-scroll-map">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d57841.228569422674!2d121.48969745803237!3d25.03146810147458!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442ab5a0c8b42fd%3A0x4288d0d30ae37803!2z6Zi_5a2f55-z56KX54eS5rKz57KJ!5e0!3m2!1szh-TW!2stw!4v1764570198811!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.2073198164944!2d121.53835298335038!3d25.027037420633658!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442ab08189e63fd%3A0xfe759ff26bb74e24!2z5b6h6byO5qW15ZOB6LGs6IWzIOW-qeiIiOW6lw!5e0!3m2!1szh-TW!2stw!4v1764570268464!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.1861427194717!2d121.54067107564101!3d25.027756277820437!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442aa2c71853cbb%3A0xac816a1328607a4b!2z5o-Q5ouJ57Gz6JiH57K-57e76JuL57OV!5e0!3m2!1szh-TW!2stw!4v1764570634969!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d765.3007461617976!2d121.54432964086064!3d25.025279475647324!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442aa2e83b4334f%3A0x7f7df83f971e34e0!2z5qGC5bir5YKF5ru35ZGz56eR5oqA5aSn5qiT!5e0!3m2!1szh-TW!2stw!4v1764570700135!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.3022192096328!2d121.53794398334965!3d25.023815820641012!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442ab422a63a317%3A0x9774bc067e2d8fb!2z6KO45rmv5ouJ6bq1wrfpm57nmb3mua8o5ZKM5bmz5bqXKQ!5e0!3m2!1szh-TW!2stw!4v1764570733106!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.3328329254355!2d121.54022357564067!3d25.02277647782363!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442ab62a45e4787%3A0x7b95d94114fb2a9a!2zT05FIEdPT0Tng6Togonpo68o5aSn5a6J5bqX77yJ!5e0!3m2!1szh-TW!2stw!4v1764570778349!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.3497512968897!2d121.54021397564071!3d25.022202077823998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442ab03693863e7%3A0x280db1a770177297!2z5p2O6KiY5rC06aSD!5e0!3m2!1szh-TW!2stw!4v1764570801115!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.3520987511274!2d121.53994827564067!3d25.022122377824136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442aa28b54f3193%3A0x8b2a07d660f24ae!2z5b6u56yR5bua5oi_5rSL6aOf6aSo!5e0!3m2!1szh-TW!2stw!4v1764570822533!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.3422317382774!2d121.54033977564082!3d25.022457377823933!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442aa2f337eecb7%3A0x295c0225d3dd352a!2z5LqU5Lmd6bq16aSo!5e0!3m2!1szh-TW!2stw!4v1764570843180!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1128.275707340475!2d121.54245802499044!3d25.02352370117222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442abb762ae1701%3A0x9534e0f9cd91345b!2zTXIuU21pbGUg5aW95ZCD6Zue5o6SIOW-qeiIiOW6lw!5e0!3m2!1szh-TW!2stw!4v1764570896214!5m2!1szh-TW!2stw" width="400" height="300" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </section>
+        </article>
+         <!-- 技能 -->
+         <article id="section4">
+            <header>
+                <h2>專業技能</h2>
+            </header>
+            <section>
+                <table>
+                    <table border="1">
+                    <tr>
+                        <br>
+                        <th>程式語言</th>
+                        <th>等級</th>
+                    </tr>
+                    <tr>
+                        <td>Java</td>
+                        <td>🌕🌕🌗</td>
+                    </tr>
+                    <tr>
+                        <td>C++</td>
+                        <td>🌕🌕🌕🌕🌗</td>
+                    </tr>
+                    <tr>
+                        <td>Python</td>
+                        <td>🌕🌕🌘</td>
+                    </tr>
+                </table>
+                <br>
+                <table>
+                    <table border="1">
+                    <tr>
+                        <th>運動項目</th>
+                        <th>等級</th>
+                        <th>比賽</th>
+                    <tr>
+                        <td>跑步</td>
+                        <td>🌕🌕🌕🌕🌖</td>
+                        <td>國民小學運動會、校慶運動會100公尺單項、4*100大隊接力</td>
+                    </tr>
+                    <tr>
+                        <td>排球</td>
+                        <td>🌕🌕🌕🌖</td>
+                        <td>國北排盟比賽、校長盃、飲料盃</td>
+                    </tr>
+                    <tr>
+                        <td>羽球</td>
+                        <td>🌕🌕🌗</td>
+                        <td>校長盃</td>
+                    </tr>
+                    </tr>
+                </table>
+                 
+            </section>
+        </article>
+        <!-- 音樂作品 -->
+         <article id="section5">
+            <header>
+                <h2>影音作品</h2>
+            </header>
+            <section>
+                <h3>音樂作品</h3>
+                <h4>純音樂版本
+                <audio controls>
+                <source src="assets/music/music.mp3.mp3" type="audio/mpeg">
+                </audio>
+                <h4>有歌詞版本
+                <audio controls>
+                <source src="assets/music/song.mp3" type="audio/mpeg">
+                </audio>
+                <br>
+                <br>
+                <br>
+                 <h3>影片作品</h3>
+                 <section>
+                <h4>戰姆四料理指南-瑞士巧克力蛋糕</h4>
+                <iframe width="560" height="315" src="https://www.youtube.com/embed/GaQ0SKAYtaE?si=56kF5u3_X6H5Qwyl" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <h4>扭蛋！</h4>
+                <iframe width="560" height="315" src="https://www.youtube.com/embed/8ZXLWiJxi-Y?si=56kF5u3_X6H5Qwyl" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+            </section>
+            </section>
+        </article>
+        <!-- 遊戲作品 -->
+        <article id="section6">
+    <header>
+        <h2>遊戲作品</h2>
+    </header>
+    <section>
+        <iframe 
+            src="coin_game.html" 
+            width="90%" 
+            height="500px" 
+            frameborder="0" 
+            allowtransparency="true" 
+            allowfullscreen="true"
+            title="雙人接金幣大賽"
+            style="border: 2px solid #57a157; border-radius: 8px; margin: 20px auto; display: block; max-width: 800px;" 
+        ></iframe>
+    </section>
+</article>
+        <!-- 圖片作品 -->
+         <article id="section7">
+            <header>
+                <h2>圖片作品</h2>
+            </header>
+            <section>
+                <br>
+                <img src="assets/picture/island1.png" alt="island1" width="470">
+                <figcaption>寫實風格的礁島想像</figcaption>
+                <br>
+                <img src="assets/picture/island2.png" alt="island2" width="470">
+                <figcaption>蠟筆風格的礁島想像</figcaption>
+                <br>
+                <img src="assets/picture/eat.png" alt="delicious_crab_burger" width="470">
+                <figcaption><h3>從比奇堡爬上餐桌的滋味！</h3>
+                介紹：🦀【蟹王堡】– 童年夢想，一口實現！🍔
+                你從小也想吃一口海綿寶寶煎的神祕蟹堡嗎？現在，不用潛入比奇堡——我們把整隻海霸級螃蟹，直接夾進漢堡裡！
+                金黃鬆軟的漢堡麵包，夾著剛上岸還帶點驚恐表情的螃蟹，配上新鮮番茄、生菜、紫洋蔥，淋上特製海洋白醬，一口咬下，夢想與鮮味同步爆發！
+                ⚠️ 小心螯夾：這不是蟹肉餅，這是整隻硬殼活力蟹！
+                🔥 限量供應，勇敢挑戰者限定！
+                🍟 搭配金黃螺旋薯圈，套餐只在【海底漢堡研究所】獨家販售！
+                </figcaption>
+            </section>
+        </article>
+
+         <article id="section8">
+            <header>
+                <h2>更多資訊</h2>
+            </header>
+            <section>
+                <h1>🏫學校地點：</h1>
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3615.2784024338266!2d121.54206247541927!3d25.02462437782254!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3442a908a8232611%3A0xeebfb2d71a5025c7!2z5ZyL56uL6Ie65YyX5pWZ6IKy5aSn5a24!5e0!3m2!1szh-TW!2stw!4v1731827435609!5m2!1szh-TW!2stw" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                 <h1>🐘🐇🦜動物園成員：</h1>
+                 <table>
+                    <tr>
+                        <th>
+                            <img src="assets/picture/zoo1.jpg" alt="zoo1" width="400">
+                        </th>
+                        <th>
+                            <img src="assets/picture/zoo2.jpg" alt="zoo2" width="400">
+                        </th>
+                    </tr>
+                    <tr>
+                        <th>
+                            <img src="assets/picture/zoo3.jpg" alt="zoo3" width="400">
+                        </th>
+                        <th>
+                            <img src="assets/picture/zoo4.jpg" alt="zoo4" width="400">
+                        </th>
+                    </tr>
+                 </table>
+                </section>
+        </article>
+    </main>
+    
+    <!-- 頁尾區 -->
+    <footer>
+        <p>聯絡我們：s111316040@stu.ntue.edu.tw</p>
+        <time datatime="2025-11-17">最後更新日期：2025年11月17日</time>
+    </footer>
+</body>
+</html>
